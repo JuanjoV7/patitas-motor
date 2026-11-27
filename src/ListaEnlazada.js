@@ -48,6 +48,55 @@ class ListaEnlazada {
   obtenerTamanio() {
     return this.tamanio;
   }
+
+    buscar(condicion) {
+    let actual = this.cabeza;
+    while (actual) {
+      if (condicion(actual.dato)) return actual.dato;
+      actual = actual.siguiente;
+    }
+    return null;
+  }
+
+    insertarDespuesDe(condicion, dato) {
+    let actual = this.cabeza;
+    while (actual) {
+      if (condicion(actual.dato)) {
+        const nuevo = new Nodo(dato);
+        nuevo.siguiente = actual.siguiente;
+        actual.siguiente = nuevo;
+        if (!nuevo.siguiente) this.cola = nuevo;
+        this.tamanio++;
+        return true;
+      }
+      actual = actual.siguiente;
+    }
+    return false;
+  }
+
+    eliminar(condicion) {
+    if (!this.cabeza) return null;
+    if (condicion(this.cabeza.dato)) {
+      const dato = this.cabeza.dato;
+      this.cabeza = this.cabeza.siguiente;
+      if (!this.cabeza) this.cola = null;
+      this.tamanio--;
+      return dato;
+    }
+    let anterior = this.cabeza;
+    let actual = this.cabeza.siguiente;
+    while (actual) {
+      if (condicion(actual.dato)) {
+        anterior.siguiente = actual.siguiente;
+        if (!anterior.siguiente) this.cola = anterior;
+        this.tamanio--;
+        return actual.dato;
+      }
+      anterior = actual;
+      actual = actual.siguiente;
+    }
+    return null;
+  }
 }
 
 module.exports = ListaEnlazada;

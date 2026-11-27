@@ -101,3 +101,59 @@ n = número de nodos de la lista.
 | obtenerTamanio | O(1) | O(1) | Lee la propiedad tamanio, que se actualiza en cada inserción. |
 
 Sin la referencia a la cola, agregarAlFinal tendría que recorrer la lista hasta el último nodo y sería O(n). Con la cola es O(1). La complejidad de recorrer supone que el callback es O(1).
+
+## MiniReto 3: Corregir el historial sin romper la cadena
+
+### Dibujos previos: los tres casos de eliminar
+
+A = vacunación (02/02), B = control de peso (15/03), C = limpieza dental (20/05).
+
+**Caso 1: eliminar la cabeza (A)**
+```
+ANTES:    cabeza ──► [A | ●] ──► [B | ●] ──► [C | null] ◄── cola     tamanio = 3
+DESPUÉS:  cabeza ──► [B | ●] ──► [C | null] ◄── cola                 tamanio = 2
+```
+Cambian: cabeza (pasa al siguiente de A) y tamanio. La cabeza no tiene nodo anterior, por eso es un caso aparte. Si A era el único nodo, la cola también queda en null.
+
+**Caso 2: eliminar un nodo intermedio (B)**
+```
+ANTES:    cabeza ──► [A | ●] ──► [B | ●] ──► [C | null] ◄── cola     tamanio = 3
+DESPUÉS:  cabeza ──► [A | ●] ──────────────► [C | null] ◄── cola     tamanio = 2
+```
+Cambian: A.siguiente (ahora apunta a C, lo que venía después de B) y tamanio. Hace falta el nodo anterior (A) para saltarse a B.
+
+**Caso 3: eliminar la cola (C)**
+```
+ANTES:    cabeza ──► [A | ●] ──► [B | ●] ──► [C | null] ◄── cola     tamanio = 3
+DESPUÉS:  cabeza ──► [A | ●] ──► [B | null] ◄── cola                 tamanio = 2
+```
+Cambian: B.siguiente (queda en null), cola (pasa a B) y tamanio. Para llegar a B hay que recorrer desde la cabeza, porque C no sabe quién está antes que ella.
+
+### Pruebas de casos borde (node pruebas/casosBorde.js)
+
+| Caso | Resultado | cabeza / cola / tamanio después |
+|---|---|---|
+| 1. Eliminar en una lista vacía | null, sin errores | null / null / 0 |
+| 2. Eliminar el único nodo | devuelve la vacunación | null / null / 0 |
+| 3. Eliminar la cabeza | devuelve la vacunación | control / limpieza / 2 |
+| 4. Eliminar la cola | devuelve la limpieza | vacunación / control (siguiente = null) / 2 |
+| 5. Eliminar algo que no existe | null; la lista no cambia | vacunación / control / 2 |
+| 6. Insertar después de la cola | true | vacunación / limpieza (siguiente = null) / 3 |
+
+En todos los casos tamanio coincide con la cantidad real de nodos (aArreglo().length): ninguna operación dejó nodos perdidos.
+
+### Complejidad de cada operación
+
+n = número de nodos de la lista.
+
+| Método | Tiempo | Memoria adicional | Justificación |
+|---|---|---|---|
+| buscar | O(n) | O(1) | Recorre desde la cabeza hasta encontrar el dato. En el peor caso (es el último o no existe) pasa por los n nodos. |
+| insertarDespuesDe | O(n) | O(1) | Buscar el nodo cuesta O(n); enganchar el nuevo son 2 referencias, O(1). Crea un solo nodo. |
+| eliminar | O(n) | O(1) | Eliminar la cabeza es O(1) (mejor caso). Un nodo intermedio, la cola o un dato que no existe obligan a recorrer con anterior y actual: O(n) en el peor caso. |
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+En una lista simplemente enlazada cada nodo solo conoce al siguiente, no al anterior. La lista tiene una referencia a la cola, pero para eliminarla hay que cambiar el siguiente del penúltimo nodo a null y convertirlo en la nueva cola. La cola no sabe quién está antes que ella, así que la única forma de encontrar al penúltimo es recorrer desde la cabeza hasta el nodo cuyo siguiente es la cola: O(n).
+
+Es distinto a agregarAlFinal, que es O(1) porque solo necesita la cola misma. En una lista doblemente enlazada, donde cada nodo también apunta al anterior, eliminar la cola sí sería O(1).
