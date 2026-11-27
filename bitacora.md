@@ -157,3 +157,28 @@ n = número de nodos de la lista.
 En una lista simplemente enlazada cada nodo solo conoce al siguiente, no al anterior. La lista tiene una referencia a la cola, pero para eliminarla hay que cambiar el siguiente del penúltimo nodo a null y convertirlo en la nueva cola. La cola no sabe quién está antes que ella, así que la única forma de encontrar al penúltimo es recorrer desde la cabeza hasta el nodo cuyo siguiente es la cola: O(n).
 
 Es distinto a agregarAlFinal, que es O(1) porque solo necesita la cola misma. En una lista doblemente enlazada, donde cada nodo también apunta al anterior, eliminar la cola sí sería O(1).
+
+## MiniReto 4: Patitas v0.1, historiales completos
+
+### RegistroClinico
+
+- Guarda un historial (ListaEnlazada) por mascota en un Map: clave = nombre de la mascota, valor = su lista. RegistroClinico no repite el código de la lista: la usa (composición).
+- registrarAtencion(mascota, atencion) crea el historial si no existe y agrega la atención al final. Es O(1): has, get y set del Map no recorren nada, y agregarAlFinal es O(1) gracias a la cola.
+- El reporte recorre cada historial una sola vez con recorrer: imprime cada atención y suma el costo. Totales: Lola $275000, Toby $265000, Mía $280000.
+- La última vacunación se obtiene con buscar, sin índices. buscar devuelve la primera que encuentra; como cada mascota tiene una sola vacunación, también es la última. Si una mascota tuviera varias, buscar devolvería la más antigua, porque el historial está en orden cronológico.
+
+### ListaEnlazada vs. arreglo
+
+n = número de atenciones; k = posición buscada.
+
+| Operación | ListaEnlazada | Arreglo | Por qué |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) | La lista usa la referencia a la cola. El arreglo agrega en la siguiente posición libre (push) sin mover nada. |
+| Agregar al inicio | O(1) | O(n) | La lista crea el nodo y mueve la cabeza. El arreglo tiene que correr todos los elementos una posición para abrir espacio en la posición 0. |
+| Acceder a la atención número k | O(n) | O(1) | La lista no tiene índices: hay que recorrer k nodos desde la cabeza. El arreglo va directo con arreglo[k]. |
+| Buscar | O(n) | O(n) | Las dos recorren elemento por elemento hasta encontrarlo; en el peor caso, todos. |
+| Eliminar la primera | O(1) | O(n) | La lista solo hace cabeza = cabeza.siguiente. El arreglo tiene que correr todos los demás una posición hacia adelante para llenar el hueco. |
+
+- El material da "inserción al final O(n)" para una lista sin referencia a la cola. Con la cola, como en esta ListaEnlazada, es O(1).
+- Si "eliminar la primera" se refiere a la primera atención que cumpla una condición (no a la de la posición 0), las dos estructuras son O(n), porque primero hay que buscarla.
+- Conclusión: la lista enlazada gana cuando se agrega o se quita al inicio (por ejemplo, atenciones antiguas que se digitalizan desde papel). El arreglo gana cuando hay que llegar rápido a una posición. Para un historial que se recorre completo y crece por los extremos, la lista enlazada es adecuada.
