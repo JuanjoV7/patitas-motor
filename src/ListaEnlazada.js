@@ -83,6 +83,7 @@ class ListaEnlazada {
       this.tamanio--;
       return dato;
     }
+    
     let anterior = this.cabeza;
     let actual = this.cabeza.siguiente;
     while (actual) {

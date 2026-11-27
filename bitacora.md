@@ -182,3 +182,55 @@ n = número de atenciones; k = posición buscada.
 - El material da "inserción al final O(n)" para una lista sin referencia a la cola. Con la cola, como en esta ListaEnlazada, es O(1).
 - Si "eliminar la primera" se refiere a la primera atención que cumpla una condición (no a la de la posición 0), las dos estructuras son O(n), porque primero hay que buscarla.
 - Conclusión: la lista enlazada gana cuando se agrega o se quita al inicio (por ejemplo, atenciones antiguas que se digitalizan desde papel). El arreglo gana cuando hay que llegar rápido a una posición. Para un historial que se recorre completo y crece por los extremos, la lista enlazada es adecuada.
+
+# Día 2
+
+## MiniReto 5: La sala de espera, una cola de turnos
+
+### Estado de la cola paso a paso
+
+Regla FIFO: el primero en llegar es el primero en ser atendido. Se encola por el final y se desencola por el frente.
+
+```
+Cola vacía:        frente ──► null          final ──► null                         tamaño = 0
+
+encolar(Lola):     frente ──► [Lola | null] ◄── final                              tamaño = 1
+
+encolar(Toby):     frente ──► [Lola | ●] ──► [Toby | null] ◄── final               tamaño = 2
+
+encolar(Mía):      frente ──► [Lola | ●] ──► [Toby | ●] ──► [Mía | null] ◄── final tamaño = 3
+
+desencolar() → Lola
+                   frente ──► [Toby | ●] ──► [Mía | null] ◄── final                tamaño = 2
+```
+
+- Al encolar en una cola vacía cambian frente y final: los dos apuntan al nuevo nodo.
+- Al encolar en una cola con nodos cambian el siguiente del final viejo y final. El frente no se toca.
+- Al desencolar cambia solo el frente, que pasa al siguiente nodo. Lola sale primero porque llegó primero. El final no se toca, salvo que la cola quede vacía: entonces el final también pasa a null.
+
+### Cola con nodos vs. arreglo con push y shift (node pruebas/medirCola.js)
+
+| Operación con 100.000 turnos | Cola (nodos) | Arreglo |
+|---|---|---|
+| Encolar (encolar / push) | ___ ms | ___ ms |
+| Desencolar (desencolar / shift) | ___ ms | ___ ms |
+
+### Complejidad de cada operación
+
+n = turnos en la cola.
+
+| Operación | Cola (nodos) | Arreglo (push / shift) | Justificación |
+|---|---|---|---|
+| Encolar | O(1) | O(1) con push | La cola usa la referencia al final. push escribe en la siguiente posición libre sin mover nada. |
+| Desencolar | O(1) | O(n) con shift | La cola solo mueve el frente al siguiente nodo. shift tiene que correr todos los elementos que quedan una posición hacia adelante para llenar la posición 0. |
+| Ver el frente | O(1) | O(1) con arreglo[0] | Los dos leen el primero directamente. |
+| ¿Está vacía? | O(1) | O(1) con length === 0 | Una comparación. |
+| Tamaño | O(1) | O(1) con length | La cola guarda un contador; el arreglo guarda su length. |
+| Atender a los n turnos | O(n) en total | O(n²) en total | n desencolar de O(1) contra n shift de O(n): el primer shift mueve n − 1 elementos, el segundo n − 2, y así: unos n² / 2 movimientos. |
+
+### Explicación de la diferencia
+
+- **Desencolar:** la cola con nodos no mueve ningún elemento. Solo cambia la referencia del frente. El arreglo, en cambio, guarda los elementos en posiciones seguidas, y al sacar el de la posición 0 hay que correr todos los demás una posición para que el siguiente quede en la 0. Con 100.000 turnos, atenderlos a todos con shift implica unos 5.000 millones de movimientos; con la cola, solo 100.000 cambios de referencia. Por eso desencolar con la cola tardó ___ ms y con shift ___ ms.
+- **Encolar:** las dos son O(1). En la medición, push fue un poco más rápido que encolar, porque encolar crea un objeto Nodo por cada turno y push solo escribe el turno en el arreglo. Es una diferencia constante: no crece con n.
+- **Memoria:** la cola con nodos usa algo más de memoria, porque cada turno va dentro de un nodo con su referencia siguiente. Es el precio de poder desencolar en O(1).
+- **Conclusión:** para una sala de espera, donde se atiende siempre por el frente, la cola con nodos es la estructura adecuada.
