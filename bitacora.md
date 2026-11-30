@@ -234,3 +234,65 @@ n = turnos en la cola.
 - **Encolar:** las dos son O(1). En la medición, push fue un poco más rápido que encolar, porque encolar crea un objeto Nodo por cada turno y push solo escribe el turno en el arreglo. Es una diferencia constante: no crece con n.
 - **Memoria:** la cola con nodos usa algo más de memoria, porque cada turno va dentro de un nodo con su referencia siguiente. Es el precio de poder desencolar en O(1).
 - **Conclusión:** para una sala de espera, donde se atiende siempre por el frente, la cola con nodos es la estructura adecuada.
+
+## MiniReto 6: Urgencias primero
+
+### Política
+
+- Las urgencias se atienden antes que cualquier consulta general.
+- Dentro de cada tipo se respeta el orden de llegada.
+- Un solo consultorio; cada atención dura 20 minutos.
+- Solo se puede atender a quien ya llegó.
+- Decisión: si en el mismo minuto alguien llega y el consultorio queda libre, primero se registra la llegada y después se llama al siguiente.
+
+### Cálculo a mano
+
+Horas en minutos desde las 0:00: 8:00 = 480, 8:05 = 485, 8:10 = 490, 8:20 = 500, 8:25 = 505, 8:40 = 520, 9:00 = 540.
+
+| Consultorio libre a las | Urgencias esperando | Generales esperando | Se atiende | Hasta |
+|---|---|---|---|---|
+| 8:00 | — | Toby | Toby | 8:20 |
+| 8:20 | Luna (8:10) | Max (8:05), Simón (8:20) | Luna (hay urgencia) | 8:40 |
+| 8:40 | Kira (8:25) | Max, Simón, Nala (8:40) | Kira (hay urgencia) | 9:00 |
+| 9:00 | Rocky (llega 9:00) | Max, Simón, Nala | Rocky (hay urgencia) | 9:20 |
+| 9:20 | — | Max, Simón, Nala | Max (primera general en llegar) | 9:40 |
+| 9:40 | — | Simón, Nala | Simón | 10:00 |
+| 10:00 | — | Nala | Nala | 10:20 |
+
+| Orden | Mascota | Tipo | Llegada | Atención | Espera |
+|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 80 min |
+
+- Espera promedio de urgencias: (10 + 15 + 0) / 3 = 25 / 3 ≈ 8,33 min.
+- Espera promedio de generales: (0 + 75 + 80 + 80) / 4 = 235 / 4 = 58,75 min.
+- Toby se atiende primero aunque es general porque a las 8:00 es el único que ha llegado.
+- A las 9:00 Rocky llega justo cuando se libera el consultorio. Como primero se registra la llegada, Rocky (urgencia) pasa antes que Max, que llevaba esperando desde las 8:05.
+
+### Comparación: programa vs. cálculo a mano (node src/simulacion.js)
+
+| Mascota | Atención a mano | Atención programa | Espera a mano | Espera programa |
+|---|---|---|---|---|
+| Toby | 8:00 | 8:00 | 0 | 0 |
+| Luna | 8:20 | 8:20 | 10 | 10 |
+| Kira | 8:40 | 8:40 | 15 | 15 |
+| Rocky | 9:00 | 9:00 | 0 | 0 |
+| Max | 9:20 | 9:20 | 75 | 75 |
+| Simón | 9:40 | 9:40 | 80 | 80 |
+| Nala | 10:00 | 10:00 | 80 | 80 |
+
+Promedios: urgencias 8,33 min (programa: 8.333333333333334) y generales 58,75 min en los dos.
+
+El resultado del programa coincide con el cálculo a mano en el orden, las horas de atención, las esperas y los promedios.
+
+Verificación de los criterios:
+- Ninguna mascota se atiende antes de su llegada: ninguna espera es negativa, porque solo se puede llamar a quien ya se registró.
+- Ninguna general se atiende mientras haya una urgencia esperando: Max, Simón y Nala solo se atienden después de Rocky, la última urgencia.
+- Dentro de cada tipo se respeta el orden de llegada: urgencias Luna → Kira → Rocky; generales Toby → Max → Simón → Nala.
+
+Caso que habría fallado: si en cada minuto se llamara al siguiente antes de registrar las llegadas, a las 9:00 se habría atendido a Max en lugar de Rocky (que llega justo a las 9:00), y una general habría pasado con una urgencia esperando. Por eso la simulación registra primero las llegadas y después llama.
