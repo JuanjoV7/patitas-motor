@@ -369,3 +369,51 @@ n = cantidad de elementos de la estructura (atenciones de un historial, turnos e
 | Recepcion | FIFO con prioridad (dos colas) | Urgencias antes que generales; dentro de cada tipo, orden de llegada. | registrarLlegada O(1), llamarSiguiente O(1), salaVacia O(1) |
 | Pila | LIFO | Acciones para deshacer y rehacer: la última acción es la primera en deshacerse. | apilar O(1), desapilar O(1), verTope O(1), estaVacia O(1), tamanio O(1) |
 | Editor | LIFO (dos pilas) | Deshacer y rehacer los registros y eliminaciones de la recepcionista. | agregar O(1); eliminar O(n); deshacer y rehacer O(n) en el peor caso, porque revertir puede requerir buscar la atención en el historial (desapilar la acción es O(1)) |
+
+# Día 3
+
+## MiniReto 9: El catálogo de servicios anidado
+
+### Diseño de las funciones recursivas
+
+Cada categoría tiene nombre, servicios y subcategorías, y las subcategorías tienen la misma forma. Por eso se puede resolver una categoría resolviendo primero sus subcategorías.
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| contarServicios(categoria) | Implícito: una categoría sin subcategorías devuelve solo la cantidad de sus servicios (el ciclo no da vueltas). | Bajar un nivel: llamar a la función con cada subcategoría. | Servicios propios + suma de lo que devuelve cada subcategoría. |
+| listarCatalogo(categoria, nivel) | Implícito: una categoría sin subcategorías imprime su nombre y sus servicios y no llama más. | Llamar con cada subcategoría y nivel + 1 (un nivel más de sangría). | No devuelve un valor: el orden de impresión arma el listado (primero el nombre de la categoría, luego sus servicios, luego cada subcategoría completa). |
+| profundidad(categoria) | Implícito: una categoría sin subcategorías tiene 1 nivel (el máximo se queda en 0 y se devuelve 1 + 0). | Llamar con cada subcategoría. | 1 (la categoría actual) + el máximo de las profundidades de sus subcategorías. |
+
+En las tres funciones cada llamada recibe una subcategoría, que está un nivel más abajo, así que siempre se acerca al caso base: las categorías del último nivel no tienen subcategorías.
+
+### Resultados (node pruebas/catalogo.js)
+
+| Función | Catálogo original | Con Oftalmología dentro de Especializada |
+|---|---|---|
+| contarServicios(catalogo) | 9 | 10 |
+| profundidad(catalogo) | 3 | 4 |
+| listarCatalogo(catalogo) | Jerarquía completa con sangría | Aparece Oftalmología bajo Especializada, con un nivel más de sangría |
+
+Las tres funciones se actualizaron sin cambiar su código: ninguna recorre una cantidad fija de niveles, todas bajan con la recursión hasta donde haya subcategorías.
+
+### Traza de la pila de llamadas: contarServicios(Cirugías)
+
+Cirugías no tiene servicios propios. Sus subcategorías son Esterilización (2 servicios) y Limpieza dental (1 servicio), y ninguna de las dos tiene subcategorías.
+
+| Paso | Qué pasa | Pila de llamadas (tope a la derecha) |
+|---|---|---|
+| 1 | Se llama contarServicios(Cirugías). total = 0 (no tiene servicios). Primera subcategoría: Esterilización. | [Cirugías] |
+| 2 | Se llama contarServicios(Esterilización). total = 2. No tiene subcategorías (caso base): devuelve 2. | [Cirugías, Esterilización] |
+| 3 | Esterilización sale de la pila. En Cirugías: total = 0 + 2 = 2. Siguiente subcategoría: Limpieza dental. | [Cirugías] |
+| 4 | Se llama contarServicios(Limpieza dental). total = 1. No tiene subcategorías (caso base): devuelve 1. | [Cirugías, Limpieza dental] |
+| 5 | Limpieza dental sale de la pila. En Cirugías: total = 2 + 1 = 3. No hay más subcategorías: devuelve 3. | [Cirugías] |
+| 6 | Cirugías sale de la pila. Resultado: 3. | [] |
+
+```
+ida:     contarServicios(Cirugías)
+           ├─► contarServicios(Esterilización)   → devuelve 2   (caso base)
+           └─► contarServicios(Limpieza dental)  → devuelve 1   (caso base)
+vuelta:  Cirugías = 0 + 2 + 1 = 3
+```
+
+La pila llegó a tener como máximo 2 llamadas (Cirugías y una subcategoría), igual a la profundidad de Cirugías. Cada llamada sale de la pila cuando termina y entrega su resultado a la que la llamó: es el comportamiento LIFO de la pila.
