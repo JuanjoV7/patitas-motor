@@ -1,4 +1,4 @@
-const RegistroClinico = require("../src/RegistroClinico");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
 const atenciones = require("../src/datos");
 
 const registro = new RegistroClinico();

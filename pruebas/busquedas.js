@@ -1,4 +1,4 @@
-const modulo = require("../src/catalogo");
+const modulo = require("../src/dominio/catalogo");
 const catalogo = modulo.catalogo;
 const consultas = catalogo.subcategorias[0];
 const cirugias = catalogo.subcategorias[1];

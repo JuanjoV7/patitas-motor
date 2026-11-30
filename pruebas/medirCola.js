@@ -1,4 +1,4 @@
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 
 const turnos = [];
 for (let i = 1; i <= 100000; i++) {

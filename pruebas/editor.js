@@ -1,5 +1,5 @@
-const Pila = require("../src/Pila");
-const Editor = require("../src/Editor");
+const Pila = require("../src/estructuras/Pila");
+const Editor = require("../src/dominio/Editor");
 
 const pila = new Pila();
 console.log(pila.estaVacia(), pila.tamanio(), pila.verTope(), pila.desapilar());   // true 0 null null

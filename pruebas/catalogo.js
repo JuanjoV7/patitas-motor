@@ -1,4 +1,4 @@
-const modulo = require("../src/catalogo");
+const modulo = require("../src/dominio/catalogo");
 const catalogo = modulo.catalogo;
 
 

@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 
 const lista = new ListaEnlazada();
 for (let i = 1; i <= 100000; i++) {

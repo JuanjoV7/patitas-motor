@@ -511,3 +511,51 @@ En tiempo son iguales. La diferencia está en la memoria: la recursión guarda u
 | Costo total | Iterativa (recorrer con acumulador) | Mismo tiempo que la recursiva, pero memoria O(1) y sin riesgo de desbordamiento. |
 | Buscar | Iterativa (buscar, MiniReto 3) | Igual: mismo tiempo, memoria O(1) y sin límite de tamaño. |
 | Imprimir al revés | Recursiva (imprimirAlReves) | Las dos versiones necesitan memoria O(n), así que la iterativa no ahorra memoria, y la recursiva es la más clara. Un historial real tiene decenas de atenciones, muy lejos del límite de la pila. Si algún día hubiera historiales con miles de atenciones, convendría la iterativa (guardar con aArreglo y recorrer el arreglo del final al inicio). |
+
+## MiniReto 12: Patitas v1.0, lanzamiento
+
+- demo.js muestra en 5 secciones el catálogo, la simulación de la mañana, la corrección con deshacer y rehacer, los historiales finales y la búsqueda de un servicio con su ruta y su paquete.
+- src/ quedó organizado en estructuras/ (Nodo, ListaEnlazada, Cola, Pila) y dominio/ (RegistroClinico, Recepcion, Editor, catálogo), con los require actualizados.
+- pruebas/todo.js: 26 de 26 pruebas OK (un caso normal y uno borde de cada estructura).
+
+# Cierre de la semana
+
+## Lo que construí en cada MiniReto
+
+| # | MiniReto | Lo que construí |
+|---|---|---|
+| 1 | La consulta cero | Repositorio, clase Nodo y tres atenciones de Lola enlazadas a mano y recorridas con while. Diagrama y explicación del enlace perdido. |
+| 2 | El historial clínico como lista | Clase ListaEnlazada con cabeza, cola y tamanio; agregarAlFinal y agregarAlInicio en O(1); recorrer, aArreglo, estaVacia y obtenerTamanio. |
+| 3 | Corregir el historial | buscar, insertarDespuesDe y eliminar, con los casos borde de cabeza, cola y lista vacía. |
+| 4 | Patitas v0.1 | RegistroClinico (Map de listas), reporte de historiales y tabla comparativa lista vs. arreglo. |
+| 5 | La sala de espera | Clase Cola con nodos (encolar y desencolar en O(1)) y medición contra push/shift con 100.000 turnos. |
+| 6 | Urgencias primero | Recepcion con dos colas y simulación de la mañana con tiempos de espera, comprobada contra el cálculo manual. |
+| 7 | Deshacer y rehacer | Clase Pila con nodos y Editor con dos pilas de acciones reversibles. |
+| 8 | Patitas v0.2 | Simulación integrada: recepción, historiales, corrección de un error con deshacer y validación de sala vacía. |
+| 9 | El catálogo anidado | contarServicios, listarCatalogo y profundidad recursivas, con caso base implícito. |
+| 10 | Rutas y paquetes | buscarServicio, rutaDeServicio, precioPaquete (descuento una sola vez) y serviciosEnRango. |
+| 11 | El historial recursivo | Versiones recursivas de la lista, imprimirAlReves con la pila de llamadas, desbordamiento con 100.000 nodos y decisión de versiones oficiales. |
+| 12 | Patitas v1.0 | Carpetas estructuras/ y dominio/, demo.js, pruebas/todo.js, README de producto y cierre. |
+
+## Qué estructura elegí para cada problema y por qué
+
+| Problema | Estructura | Por qué |
+|---|---|---|
+| Historial clínico de una mascota | ListaEnlazada | Crece por los extremos (atenciones nuevas al final, antiguas digitalizadas al inicio) en O(1) y se recorre completa en orden. No hace falta acceder por posición. |
+| Un historial por mascota | Map (RegistroClinico) | Encontrar el historial de una mascota por su nombre es inmediato, sin recorrer las demás. |
+| Sala de espera | Cola (FIFO) con nodos | El primero en llegar es el primero en ser atendido. Con nodos, desencolar es O(1); con un arreglo y shift sería O(n). |
+| Urgencias primero | Dos colas (Recepcion) | Mantienen el orden de llegada dentro de cada tipo, y la prioridad es solo revisar primero la cola de urgencias. |
+| Deshacer y rehacer | Dos pilas (LIFO) | La última acción es la primera que se deshace. Con nodos se reutiliza Nodo y todas las operaciones son O(1). |
+| Catálogo de servicios | Recursión sobre el objeto anidado | No se sabe cuántos niveles hay: cada categoría se resuelve resolviendo sus subcategorías, con caso base implícito. |
+| Recorridos del historial | Versiones iterativas (oficiales) | Mismo tiempo que las recursivas, pero memoria O(1) y sin riesgo de desbordar la pila. imprimirAlReves queda recursiva porque las dos versiones necesitan O(n) de memoria y la recursiva es más clara. |
+
+## Conclusiones
+
+- Una misma pieza, el Nodo, sirvió para construir la lista, la cola y la pila: la diferencia entre ellas está en por dónde se agrega y por dónde se saca.
+- Cada estructura se eligió por el problema: FIFO para turnos, LIFO para deshacer, secuencial para historiales y recursión para datos anidados.
+- La recursión hace el código más claro con datos anidados, pero cada llamada ocupa la pila: con estructuras muy largas conviene la versión iterativa.
+
+## Verificación del lanzamiento
+
+- Commit de lanzamiento: "Patitas v1.0: lanzamiento".
+- Clon limpio: se clonó el repositorio en una carpeta nueva y se ejecutaron `node demo.js` y `node pruebas/todo.js` sin instalar nada. Resultado: ___ (funcionó / qué falló y cómo se corrigió).
