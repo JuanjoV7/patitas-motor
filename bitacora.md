@@ -457,3 +457,57 @@ Cirugías:        (0 + 567000 + 135000) × 0.9     = 631800   ← segundo descue
 - Por qué es incorrecto: cada llamada recursiva vuelve a aplicar el 10 % sobre un valor que ya tenía descuento. Los servicios de Esterilización y Limpieza dental reciben el descuento dos veces: 780000 × 0.9 × 0.9 = 780000 × 0.81 = 631800, o sea un 19 % de descuento en vez de un 10 %. La clínica dejaría de cobrar 70200.
 - Mientras más profundo está un servicio, más descuentos acumula. Con el catálogo completo, los servicios de nivel 3 reciben el descuento tres veces (0.9 × 0.9 × 0.9 = 0.729, un 27,1 %). Total incorrecto: 970380; total correcto: 1170000.
 - Solución: separar la suma recursiva (sumaServicios, sin descuento) de la función principal (precioPaquete), que aplica el descuento una sola vez al final.
+
+## MiniReto 11: El historial, de forma recursiva
+
+### Diseño
+
+Una lista enlazada es un nodo seguido de otra lista más pequeña (la que empieza en nodo.siguiente). Cada método recursivo usa una función auxiliar que recibe un nodo.
+
+| Función auxiliar | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| contarDesde(nodo) | nodo null → 0 | nodo.siguiente | 1 + contar el resto |
+| sumarCostosDesde(nodo) | nodo null → 0 | nodo.siguiente | costo de este nodo + suma del resto |
+| buscarDesde(nodo, condicion) | nodo null → null; si el nodo cumple → su dato (retorno temprano) | nodo.siguiente | lo que encuentre el resto |
+| imprimirDesdeAlReves(nodo) | nodo null → no hace nada | nodo.siguiente | imprimir el resto primero y este nodo después (a la vuelta) |
+
+### ¿Por qué imprimirAlReves no necesita arreglos ni pilas?
+
+```
+ida:     imprimir(A) → imprimir(B) → imprimir(C) → imprimir(null)   pila de llamadas: [A, B, C]
+vuelta:  sale C e imprime C → sale B e imprime B → sale A e imprime A
+```
+
+Cada llamada queda pendiente en la pila de llamadas con su nodo, esperando a que termine la llamada de adentro. Como la pila es LIFO, la última en entrar (C, la atención más reciente) es la primera en terminar e imprimir. La pila de llamadas de JavaScript hace el trabajo que haría una Pila explícita.
+
+### Verificación (node pruebas/recursiva.js)
+
+Con los historiales de Lola, Toby y Mía, tamanioRecursivo, costoTotalRecursivo y buscarRecursivo dan lo mismo que obtenerTamanio, la suma con recorrer y buscar (OK en todos). Costos: Lola 275000, Toby 265000, Mía 280000. imprimirAlReves muestra cada historial de la atención más reciente a la más antigua.
+
+### Desbordamiento con 100.000 atenciones (node pruebas/desbordamiento.js)
+
+- obtenerTamanio() y aArreglo().length devuelven 100000.
+- tamanioRecursivo() termina con: RangeError: Maximum call stack size exceeded.
+- Causa: contarDesde necesita una llamada por nodo, y ninguna termina hasta llegar al null. Con 100.000 nodos son 100.001 llamadas apiladas al mismo tiempo, y la pila de llamadas de Node tiene un límite (en la prueba, esta función aguantó unos 15.000 nodos). Es la memoria O(n) de la recursión: la pila crece con el tamaño de la lista. La versión iterativa usa un while con una sola variable (memoria O(1)) y no tiene ese límite.
+
+### Comparación iterativa vs. recursiva
+
+n = número de atenciones del historial.
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---|---|---|---|
+| Tamaño | O(1) con el contador tamanio (O(n) si se cuenta recorriendo) | O(1) | O(n) | O(n) en la pila de llamadas |
+| Costo total | O(n) | O(1) | O(n) | O(n) en la pila de llamadas |
+| Buscar | O(n) | O(1) | O(n) | O(n) en el peor caso (no está o es el último) |
+| Imprimir al revés | O(n) | O(n): necesita un arreglo o una pila para guardar los datos antes de imprimirlos | O(n) | O(n) en la pila de llamadas |
+
+En tiempo son iguales. La diferencia está en la memoria: la recursión guarda una llamada por nodo y, con listas largas, desborda la pila.
+
+### Decisión: versión oficial de cada operación
+
+| Operación | Versión oficial | Justificación |
+|---|---|---|
+| Tamaño | obtenerTamanio() (contador) | O(1) en tiempo y memoria: no recorre nada, mejor que cualquiera de las dos versiones que recorren. |
+| Costo total | Iterativa (recorrer con acumulador) | Mismo tiempo que la recursiva, pero memoria O(1) y sin riesgo de desbordamiento. |
+| Buscar | Iterativa (buscar, MiniReto 3) | Igual: mismo tiempo, memoria O(1) y sin límite de tamaño. |
+| Imprimir al revés | Recursiva (imprimirAlReves) | Las dos versiones necesitan memoria O(n), así que la iterativa no ahorra memoria, y la recursiva es la más clara. Un historial real tiene decenas de atenciones, muy lejos del límite de la pila. Si algún día hubiera historiales con miles de atenciones, convendría la iterativa (guardar con aArreglo y recorrer el arreglo del final al inicio). |
