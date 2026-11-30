@@ -340,3 +340,32 @@ A = Vacunación anual, B = Control de peso, C = Limpieza dental. Las pilas se mu
 - En los 8 pasos el historial coincide con el esperado (OK).
 - Paso 8: rehacer no hace nada y devuelve null, porque agregar C vació la pila de rehacer. Ya no se puede rehacer "eliminar A".
 - Deshacer y rehacer con las pilas vacías devuelven null sin errores.
+
+## MiniReto 8: Patitas v0.2, la recepción completa
+
+### Simulación integrada
+
+En cada minuto de la mañana pasan tres eventos, en este orden:
+1. Las mascotas que llegan se registran en la Recepcion (cola de urgencias o de generales).
+2. Si la consulta en curso terminó (20 minutos después de empezar), la atención se registra en el historial de la mascota a través del Editor.
+3. Si el consultorio está libre y hay alguien esperando, la Recepcion llama al siguiente (urgencias primero).
+
+Error simulado: al terminar la consulta de Kira (9:00), la recepcionista registra la atención en Luna. La simulación revisa la última acción con verTope() de la pila de deshacer, ve que quedó en otra mascota, la deshace (solo se quita esa atención; la intoxicación de Luna se conserva) y la registra en Kira. Resultado: 7 de 7 atenciones en el historial correcto.
+
+Validación: si se llama al siguiente con la sala vacía, la Recepcion muestra "No hay mascotas en la sala de espera" y devuelve null sin fallar. La simulación solo llama cuando hay alguien esperando, y la validación se prueba al final.
+
+El orden de atención, las esperas y los promedios coinciden con el cálculo manual del MiniReto 6.
+
+### Estructuras del motor
+
+n = cantidad de elementos de la estructura (atenciones de un historial, turnos en una cola o acciones en una pila).
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| Nodo | Pieza base | Guarda un dato y la referencia al siguiente. Lo usan la lista, la cola y la pila. | Crear: O(1) |
+| ListaEnlazada | Secuencial | Historial clínico de cada mascota, en orden cronológico. | agregarAlFinal O(1), agregarAlInicio O(1), recorrer O(n), buscar O(n), insertarDespuesDe O(n), eliminar O(n) (la cabeza en O(1)), estaVacia y obtenerTamanio O(1) |
+| RegistroClinico | Secuencial por mascota, con un Map como índice | Un historial (ListaEnlazada) por mascota. | registrarAtencion O(1) (has, get y set del Map + agregarAlFinal) |
+| Cola | FIFO | Sala de espera: el primero en llegar es el primero en ser atendido. | encolar O(1), desencolar O(1), verFrente O(1), estaVacia O(1), tamanio O(1) |
+| Recepcion | FIFO con prioridad (dos colas) | Urgencias antes que generales; dentro de cada tipo, orden de llegada. | registrarLlegada O(1), llamarSiguiente O(1), salaVacia O(1) |
+| Pila | LIFO | Acciones para deshacer y rehacer: la última acción es la primera en deshacerse. | apilar O(1), desapilar O(1), verTope O(1), estaVacia O(1), tamanio O(1) |
+| Editor | LIFO (dos pilas) | Deshacer y rehacer los registros y eliminaciones de la recepcionista. | agregar O(1); eliminar O(n); deshacer y rehacer O(n) en el peor caso, porque revertir puede requerir buscar la atención en el historial (desapilar la acción es O(1)) |
