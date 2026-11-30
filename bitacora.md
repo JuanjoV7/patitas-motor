@@ -296,3 +296,47 @@ Verificación de los criterios:
 - Dentro de cada tipo se respeta el orden de llegada: urgencias Luna → Kira → Rocky; generales Toby → Max → Simón → Nala.
 
 Caso que habría fallado: si en cada minuto se llamara al siguiente antes de registrar las llegadas, a las 9:00 se habría atendido a Max en lugar de Rocky (que llega justo a las 9:00), y una general habría pasado con una urgencia esperando. Por eso la simulación registra primero las llegadas y después llama.
+
+## MiniReto 7: Deshacer y rehacer, la pila
+
+### Pila: ¿nodos o arreglo?
+
+Construí la Pila con nodos. Con un arreglo también sería O(1), porque push y pop trabajan al final y no mueven elementos (a diferencia de shift). Escogí nodos porque el objetivo de la semana es construir las estructuras desde cero y así se reutiliza Nodo: apilar es el mismo agregarAlInicio de la lista (el nuevo apunta al tope y pasa a ser el tope) y desapilar es eliminar la cabeza.
+
+| Operación | Tiempo | Por qué |
+|---|---|---|
+| apilar | O(1) | El nuevo nodo apunta al tope y pasa a ser el tope. Sin ciclos. |
+| desapilar | O(1) | El tope pasa al siguiente. Sin ciclos. Con la pila vacía devuelve null. |
+| verTope | O(1) | Lee el dato del tope. |
+| estaVacia | O(1) | Compara el tope con null. |
+| tamanio | O(1) | Devuelve el contador cantidad. |
+
+### Acciones reversibles
+
+| Acción | Qué se guarda | Cómo se revierte (deshacer) | Cómo se vuelve a aplicar (rehacer) |
+|---|---|---|---|
+| agregar | tipo, mascota y atención | Se elimina esa misma atención (comparando la referencia con ===) | Se vuelve a registrar al final |
+| eliminar | tipo, mascota, atención y la atención anterior | Se vuelve a insertar en su lugar: con agregarAlInicio si era la primera, o con insertarDespuesDe la anterior | Se vuelve a eliminar esa atención |
+
+- Al deshacer, la acción pasa de la pila de deshacer a la de rehacer. Al rehacer, vuelve a la de deshacer.
+- Regla: agregar y eliminar (acciones nuevas) vacían la pila de rehacer. Rehacer no la vacía.
+- Si eliminar no encuentra la atención, no apila nada ni vacía rehacer, porque no hubo acción.
+
+### Traza de la secuencia (node pruebas/editor.js)
+
+A = Vacunación anual, B = Control de peso, C = Limpieza dental. Las pilas se muestran con el tope a la izquierda.
+
+| Paso | Historial de Lola | Pila deshacer | Pila rehacer |
+|---|---|---|---|
+| 1. agregar A | A | agregar A | (vacía) |
+| 2. agregar B | A, B | agregar B, agregar A | (vacía) |
+| 3. eliminar A | B | eliminar A, agregar B, agregar A | (vacía) |
+| 4. deshacer | A, B (A vuelve a su lugar, al inicio) | agregar B, agregar A | eliminar A |
+| 5. deshacer | A (se quita B) | agregar A | agregar B, eliminar A |
+| 6. rehacer | A, B (B se agrega de nuevo) | agregar B, agregar A | eliminar A |
+| 7. agregar C | A, B, C | agregar C, agregar B, agregar A | (vacía: acción nueva) |
+| 8. rehacer | A, B, C (no cambia) | agregar C, agregar B, agregar A | (vacía) |
+
+- En los 8 pasos el historial coincide con el esperado (OK).
+- Paso 8: rehacer no hace nada y devuelve null, porque agregar C vació la pila de rehacer. Ya no se puede rehacer "eliminar A".
+- Deshacer y rehacer con las pilas vacías devuelven null sin errores.
