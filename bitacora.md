@@ -417,3 +417,43 @@ vuelta:  Cirugías = 0 + 2 + 1 = 3
 ```
 
 La pila llegó a tener como máximo 2 llamadas (Cirugías y una subcategoría), igual a la profundidad de Cirugías. Cada llamada sale de la pila cuando termina y entrega su resultado a la que la llamó: es el comportamiento LIFO de la pila.
+
+## MiniReto 10: Buscar en profundidad, rutas y paquetes
+
+### Diseño
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| buscarServicio | El servicio está en esta categoría: se devuelve (retorno temprano). Si no está aquí ni en ninguna subcategoría: null. | Buscar en cada subcategoría. | Devolver el primer resultado que no sea null, sin revisar las subcategorías que faltan. |
+| rutaDeServicio | El servicio está aquí: [nombre de la categoría, nombre del servicio]. Si no existe: null. | Buscar la ruta en cada subcategoría. | Anteponer el nombre de esta categoría a la ruta encontrada: [categoria.nombre, ...ruta]. |
+| sumaServicios (auxiliar) | Implícito: sin subcategorías, devuelve la suma de sus propios precios. | Sumar cada subcategoría. | Precios propios + suma de cada subcategoría. |
+| precioPaquete (principal) | No es recursiva. | — | Llama una vez a sumaServicios y aplica el 10 % de descuento sobre el total. |
+| serviciosEnRango | Implícito: sin subcategorías, devuelve sus propios servicios dentro del rango. | Buscar en cada subcategoría. | Servicios propios en el rango + los de cada subcategoría (push(...)). No se detiene antes: necesita todos. |
+
+### Pruebas (node pruebas/busquedas.js)
+
+| Función | Primer nivel | Nivel más profundo | No existe / vacía |
+|---|---|---|---|
+| buscarServicio | "Consulta general" → { precio: 60000 } | "Gata" → { precio: 280000 } | "Peluquería" → null; categoría vacía → null |
+| rutaDeServicio | Patitas › Consultas › Consulta general | Patitas › Cirugías › Esterilización › Gata | "Peluquería" → null; categoría vacía → null |
+| precioPaquete | Vacunas: 130000 → 117000 | Esterilización: 630000 → 567000 | Categoría vacía → 0 |
+| serviciosEnRango | 40000–50000 → Rabia | 300000–400000 → Perra | 1–1000 → []; categoría vacía → [] |
+
+- precioPaquete de Cirugías: 780000 → 702000. Del catálogo completo: 1300000 → 1170000.
+- serviciosEnRango(catalogo, 80000, 150000): Consulta a domicilio, Dermatología, Cardiología, Con anestesia y Triple felina (5).
+- buscarServicio se detiene en cuanto encuentra el servicio: "Consulta general" visitó 2 de las 7 categorías, "Gata" 5 y "Peluquería" (no existe) las 7.
+
+### El error más común: aplicar el descuento en cada llamada recursiva
+
+Versión incorrecta: la misma suma recursiva, pero con `return suma * 0.9;` dentro de la función que se llama a sí misma.
+
+```
+Esterilización:  (280000 + 350000) × 0.9         = 567000   ← primer descuento
+Limpieza dental: 150000 × 0.9                    = 135000   ← primer descuento
+Cirugías:        (0 + 567000 + 135000) × 0.9     = 631800   ← segundo descuento
+```
+
+- Resultado incorrecto: 631800. Correcto: 780000 × 0.9 = 702000.
+- Por qué es incorrecto: cada llamada recursiva vuelve a aplicar el 10 % sobre un valor que ya tenía descuento. Los servicios de Esterilización y Limpieza dental reciben el descuento dos veces: 780000 × 0.9 × 0.9 = 780000 × 0.81 = 631800, o sea un 19 % de descuento en vez de un 10 %. La clínica dejaría de cobrar 70200.
+- Mientras más profundo está un servicio, más descuentos acumula. Con el catálogo completo, los servicios de nivel 3 reciben el descuento tres veces (0.9 × 0.9 × 0.9 = 0.729, un 27,1 %). Total incorrecto: 970380; total correcto: 1170000.
+- Solución: separar la suma recursiva (sumaServicios, sin descuento) de la función principal (precioPaquete), que aplica el descuento una sola vez al final.
